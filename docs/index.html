@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTR Finisher | ミックスを仕上げる無料の VST3 プラグイン</title>
+<meta name="description" content="音色を整え、音をまとめ、音量を上げる。ミックスの仕上げを 1 つの画面で行う、Windows 用の無料の VST3 プラグインです。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KTR Finisher | ミックスを仕上げる無料の VST3 プラグイン">
+<meta property="og:description" content="音色を整え、音をまとめ、音量を上げる。ミックスの仕上げを 1 つの画面で行う、Windows 用の無料の VST3 プラグインです。">
+<meta property="og:url" content="https://ktr-shibata.github.io/KTR_Finisher-releases/">
+<meta property="og:image" content="https://ktr-shibata.github.io/KTR_Finisher-releases/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+  /* 色はプラグインの画面から取った（明るい配色＝ライト、暗い配色＝ダーク）。見る人の配色に合わせて、画面の絵も入れ替わる */
+  :root {
+    --bg: #e6e3db; --panel: #f3f1ec; --ink: #24231f; --dim: #57534a; --groove: #b9b4a8;
+    --accent: #c4451f; --accent-ink: #ffffff; --screen: #24282e; --screen-ink: #eceae4;
+    --low: #a86a00; --mid: #1f7f45; --high: #0f74a3;
+    --font: "Zen Kaku Gothic New", "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f2226; --panel: #2a2e33; --ink: #ecebe7; --dim: #a9a69e; --groove: #131518;
+      --accent: #f0a030; --accent-ink: #201500; --screen: #14161a; --screen-ink: #eceae4;
+      --low: #f0b040; --mid: #6fd08a; --high: #58c4ec;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.8 var(--font); }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px 56px; }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--high); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3 { line-height: 1.35; text-wrap: balance; margin: 0; }
+  img { display: block; width: 100%; height: auto; }
+  code { font: 500 .86em/1.5 Consolas, "Cascadia Mono", monospace; background: var(--panel); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+
+  .bar { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 18px 0; }
+  .bar img { width: 34px; height: 34px; }
+  .bar b { font-weight: 900; font-size: 18px; letter-spacing: .06em; }
+  .bar span { color: var(--dim); font-size: 13px; }
+  .bar nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+  .bar nav a { color: var(--dim); text-decoration: none; }
+  .bar nav a:hover { color: var(--ink); }
+
+  .hero { padding: 26px 0 30px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 48px; align-items: end; }
+  .hero h1 { font-weight: 900; font-size: clamp(32px, 5vw, 50px); letter-spacing: .01em; }
+  .hero .lead { margin: 14px 0 0; color: var(--dim); font-size: 17px; max-width: 32em; }
+  .get { display: grid; gap: 10px; justify-items: start; }
+  .btn { display: inline-flex; align-items: center; gap: 14px; padding: 13px 24px 13px 20px; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+         text-decoration: none; font-weight: 700; font-size: 18px; line-height: 1.4; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn svg { width: 26px; height: 26px; flex: none; }
+  .btn small { display: block; font-weight: 500; font-size: 13px; }
+  .get p { margin: 0; font-size: 14px; color: var(--dim); }
+  .shot { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--groove); background: var(--panel); margin: 0; }
+
+  /* 信号の流れ。画面の区画と同じ順 */
+  .flow { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--screen); color: var(--screen-ink); border-radius: 12px; }
+  .flow li { padding: 16px 20px; position: relative; }
+  .flow li + li { border-left: 1px solid rgba(255, 255, 255, .14); }
+  .flow b { display: block; letter-spacing: .1em; font-size: 14px; }
+  .flow span { font-size: 14px; opacity: .8; line-height: 1.6; display: block; }
+
+  section { padding: 44px 0 0; margin-top: 44px; border-top: 1px solid var(--groove); }
+  h2 { font-weight: 900; font-size: clamp(22px, 3vw, 28px); margin-bottom: 20px; }
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+  .steps li { counter-increment: s; }
+  .steps b { font-size: 17px; display: block; }
+  .steps b::before { content: counter(s) "."; color: var(--accent); margin-right: .5em; font-variant-numeric: tabular-nums; }
+  .steps p { margin: 4px 0 0; font-size: 15px; color: var(--dim); }
+
+  .feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 44px; align-items: center; margin-bottom: 40px; }
+  .feat.flip .shot { order: 2; }
+  .feat.wide { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .feat h3 { font-size: 21px; font-weight: 700; margin-bottom: 8px; }
+  .feat p { margin: 0 0 10px; color: var(--dim); }
+  .feat dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; font-size: 15px; }
+  .feat dt { font-weight: 700; letter-spacing: .04em; }
+  .feat dd { margin: 0; color: var(--dim); }
+  .tall { max-width: 380px; justify-self: center; }
+  .low { color: var(--low); } .mid { color: var(--mid); } .high { color: var(--high); }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px 48px; }
+  .needs { margin: 0; display: grid; gap: 12px; }
+  .needs dt { font-weight: 700; }
+  .needs dd { margin: 0; color: var(--dim); font-size: 15px; }
+  details { border-bottom: 1px solid var(--groove); padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p, details ul { margin: 8px 0 4px; color: var(--dim); font-size: 15px; }
+  details ul { padding-left: 1.3em; }
+  footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--groove); font-size: 13.5px; color: var(--dim); display: grid; gap: 6px; }
+  footer p { margin: 0; }
+
+  @media (max-width: 760px) {
+    .hero, .feat, .two, .steps, .flow { grid-template-columns: minmax(0, 1fr); }
+    .feat.flip .shot { order: 0; }
+    .flow li + li { border-left: 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+    .bar nav { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <img src="assets/icon.svg" alt="">
+    <b>KTR Finisher</b><span>KTR music lab.</span>
+    <nav aria-label="ページ内">
+      <a href="#start">はじめかた</a>
+      <a href="#features">できること</a>
+      <a href="#needs">動作環境</a>
+      <a href="#faq">よくある質問</a>
+      <a href="manual.html">マニュアル</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>ミックスの仕上げを、<br>1 つの画面で。</h1>
+      <p class="lead">音色を整え、音をまとめ、音量を上げる。マスターに挿して、真ん中の大きなつまみを回すところから始められる、無料の VST3 プラグインです。</p>
+    </div>
+    <div class="get">
+      <a class="btn" id="dl-setup" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        <span>ダウンロード（無料）<small id="dl-setup-meta">インストーラー版 ・ Windows 10 / 11</small></span>
+      </a>
+      <p>自分でフォルダーに置くなら <a id="dl-zip" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">zip 版<span id="dl-zip-size"></span></a></p>
+      <p>アカウント登録も認証も要りません。通信もしません。</p>
+    </div>
+  </div>
+
+  <picture class="shot">
+    <source srcset="assets/main_dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="assets/main_light.webp" width="1840" height="840" alt="KTR Finisher の画面。左から入力のメーター、TONE、真ん中に大きな AMOUNT のつまみと 3 本の輪がある CHARACTER、LIMITER、出力のメーター">
+  </picture>
+  <ol class="flow" aria-label="音の流れ">
+    <li><b>TONE</b><span>低域・中域・高域の 3 つのつまみで、音色を整える</span></li>
+    <li><b>CHARACTER</b><span>3 つの帯域に分けて抑え、倍音と広がりを足して、音をまとめる</span></li>
+    <li><b>LIMITER</b><span>音量を上げて、決めた天井（dBTP）で抑える</span></li>
+  </ol>
+
+  <section id="start">
+    <h2>はじめかた</h2>
+    <ol class="steps">
+      <li><b>入れる</b><p>DAW を閉じてからインストーラーを起動し、案内に沿って進めます。DAW を開き直すと、エフェクトの一覧に KTR Finisher が出ます。</p></li>
+      <li><b>マスターの最後に挿す</b><p>曲のいちばん大きい所を再生します。挿しただけで、標準の設定で掛かっています。輪が大きい所で伸び、静かな所で戻るくらいに INPUT を合わせます。</p></li>
+      <li><b>AMOUNT を回す</b><p>効きの強さはここだけで決められます。決めきれないときは、プリセットの一覧を開いて、上下キーで次々に試せます。</p></li>
+    </ol>
+  </section>
+
+  <section id="features">
+    <h2>できること</h2>
+    <div class="feat">
+      <figure class="shot"><img src="assets/character.webp" width="748" height="744" loading="lazy" alt="CHARACTER の区画。AMOUNT のつまみの周りに、低域・中域・高域の抑えた量を示す 3 本の輪がある"></figure>
+      <div>
+        <h3>つまみ 1 つで、音がまとまる</h3>
+        <p>AMOUNT は、3 つの帯域のコンプレッサー・倍音・広がりをまとめて動かします。周りの輪は、<span class="low">低域</span>・<span class="mid">中域</span>・<span class="high">高域</span>を今どれだけ抑えているか。見ながら回せば、掛けすぎに気づけます。</p>
+        <p>まとまり方は、3 つの STYLE から選びます。</p>
+        <dl><dt>CLASSIC</dt><dd>小さめの音から、なだらかに掛かる</dd><dt>GLUE</dt><dd>浅く、ゆっくりまとめる</dd><dt>PUNCH</dt><dd>アタックを残して、勢いを保つ</dd></dl>
+      </div>
+    </div>
+    <div class="feat flip">
+      <figure class="shot tall"><img src="assets/limiter.webp" width="588" height="744" loading="lazy" alt="LIMITER と出力のメーター。GAIN のつまみ、抑えた量、天井、ラウドネスの数字が並ぶ"></figure>
+      <div>
+        <h3>音量は、数字を見ながら決める</h3>
+        <p>LIMITER の GAIN で音量を上げると、天井を超える山だけを抑えます。出力の側に、短い区間のラウドネス（LUFS-S）、曲全体のラウドネス（INT）、トゥルー・ピークの最大（TP MAX）が出ます。</p>
+        <p>MATCH を押すと、出力を入力と同じくらいの音量まで下げて聞けます。「大きくなったから良く聞こえる」を外して、BYPASS と比べられます。</p>
+      </div>
+    </div>
+    <div class="feat">
+      <figure class="shot tall"><img src="assets/presets.webp" width="622" height="892" loading="lazy" alt="プリセットの一覧の窓。名前の左に、評価の色の丸が付いている"></figure>
+      <div>
+        <h3>48 個のプリセットから選ぶ</h3>
+        <p>マスター（音量別・音色別）、EDM・ポップ・ロック・ジャズ・インストの曲、ドラム・ボーカル・ギター・シンセ・パッドのバス向けの設定が入っています。</p>
+        <p>気に入ったものには、赤・黄・水色の評価を付けて絞り込めます。自分の設定も保存できます。</p>
+      </div>
+    </div>
+    <div class="feat wide">
+      <div>
+        <h3>細かく決めたいときは、ADVANCED</h3>
+        <p>帯域ごとの効き、帯域の分け目、低音だけのモノラル化、サイドチェーンのローカット、原音との混ぜ具合、リミッターの戻りの速さと天井。ふだんは閉じておけます。</p>
+      </div>
+      <figure class="shot"><img src="assets/advanced.webp" width="1840" height="240" loading="lazy" alt="ADVANCED の段。つまみとボタンが 5 つの組に分かれて横に並ぶ"></figure>
+    </div>
+    <p>ほかに、2 つの設定の聞き比べ（A/B）、元に戻す・やり直す、変わった分だけを聞く DELTA、外部サイドチェーン、1x〜8x のオーバーサンプリング、明るい・暗い配色、75〜200 % の画面の大きさ、日本語と英語の説明表示があります。くわしくは<a href="manual.html">マニュアル</a>へ。</p>
+  </section>
+
+  <section>
+    <div class="two">
+      <div id="needs">
+        <h2>動作環境</h2>
+        <dl class="needs">
+          <div><dt>Windows 10 / 11（64 ビット）</dt><dd>ほかに入れるものはありません。Mac 版はありません。</dd></div>
+          <div><dt>VST3 に対応した DAW（64 ビット）</dt><dd>Cubase で確かめています。DAW が無くても、スタンドアロン版で音と画面を試せます。</dd></div>
+          <div><dt>遅れ</dt><dd>48 kHz で 241 サンプル（約 5 ミリ秒）。DAW が自動でそろえます。</dd></div>
+        </dl>
+      </div>
+      <div id="faq">
+        <h2>よくある質問</h2>
+        <details><summary>「Windows によって PC が保護されました」と出ます</summary><p>デジタル署名をしていないために出る表示です。「詳細情報」→「実行」で起動できます。</p></details>
+        <details><summary>ファイルが本物か確かめたい</summary><p>各リリースに載せている SHA-256 と見比べます。コマンドプロンプトで <code>certutil -hashfile ファイル名 SHA256</code>。</p></details>
+        <details><summary>DAW の一覧に出てきません</summary><p>DAW を開き直し、「KTR Finisher」で検索してください。zip 版は <code>KTR Finisher.vst3</code> をフォルダーごと <code>C:\Program Files\Common Files\VST3\</code> に置きます。それでも出ないときは、DAW の設定でプラグインを読み直します。</p></details>
+        <details><summary>作った曲を公開・販売してもいい？</summary><p>自由です。ソフト名を書く必要もありません。</p></details>
+        <details><summary>消し方は？</summary><p>Windows の「設定」→「アプリ」から消せます。保存したプリセットは <code>ドキュメント\KTR music lab\KTR Finisher</code> に残ります。</p></details>
+        <details><summary>してはいけないこと</summary>
+          <ul>
+            <li>リバースエンジニアリング・逆コンパイル・逆アセンブルなどで、プログラムを解析すること</li>
+            <li>解析して得た情報や、含まれるデータ（内蔵のプリセットなど）を、同等または類似の製品・サービスの開発や提供に使うこと</li>
+            <li>改変すること、改変したものを配布すること</li>
+            <li>作者の許可なく、再配布・販売・貸与すること（このページの紹介やリンクは自由です）</li>
+          </ul>
+          <p>法令が認めている行為と、同梱のオープンソースソフトウェアは除きます。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>制作 KTR_Shibata ／ KTR music lab. ・ 無料ソフト ・ 無保証</p>
+    <details>
+      <summary>免責事項</summary>
+      <p>本ソフトウェアは無償で提供するもので、動作・品質・特定の目的への適合性などについて、いかなる保証もいたしません。本ソフトウェアの使用または使用できなかったことによって生じたいかなる損害（データの消失、プロジェクトや作成した音声の破損、パソコンやスピーカーなどの機器の不具合を含みます）についても、作者は一切の責任を負いません。ご利用は利用者ご自身の責任でお願いします。</p>
+      <p lang="en">This software is provided free of charge, "as is", without warranty of any kind. The author accepts no liability for any damage arising from its use or inability to use it. Use it at your own risk.</p>
+    </details>
+    <p>同梱ソフトウェアのライセンスは、配布物の THIRD-PARTY-NOTICES.txt に。VST は Steinberg Media Technologies GmbH の登録商標です。</p>
+    <p><a href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases">すべてのリリース</a> ・ <a href="https://github.com/KTR-Shibata/KTR_Finisher-releases">GitHub の配布リポジトリ</a></p>
+  </footer>
+</div>
+<script>
+  // 最新のリリースのファイルを GitHub に聞いて、ボタンをそのファイルに向ける。聞けなければ、リリースのページのまま
+  (function () {
+    function mb(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
+    fetch("https://api.github.com/repos/KTR-Shibata/KTR_Finisher-releases/releases/latest", { headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rel) {
+        (rel.assets || []).forEach(function (a) {
+          if (/-setup\.exe$/i.test(a.name)) {
+            document.getElementById("dl-setup").href = a.browser_download_url;
+            document.getElementById("dl-setup-meta").textContent = "ver. " + rel.tag_name.replace(/^v/, "") + " ・ " + mb(a.size) + " ・ Windows 10 / 11";
+          } else if (/-win-x64\.zip$/i.test(a.name)) {
+            document.getElementById("dl-zip").href = a.browser_download_url;
+            document.getElementById("dl-zip-size").textContent = "（" + mb(a.size) + "）";
+          }
+        });
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
