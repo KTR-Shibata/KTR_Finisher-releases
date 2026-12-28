@@ -53,12 +53,13 @@
   .hero h1 { font-weight: 900; font-size: clamp(32px, 5vw, 50px); letter-spacing: .01em; }
   .hero .lead { margin: 14px 0 0; color: var(--dim); font-size: 17px; max-width: 32em; }
   .get { display: grid; gap: 10px; justify-items: start; }
-  .btn { display: inline-flex; align-items: center; gap: 14px; padding: 13px 24px 13px 20px; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
-         text-decoration: none; font-weight: 700; font-size: 18px; line-height: 1.4; }
+  .btn { display: inline-flex; align-items: center; gap: 14px; padding: 16px 32px 16px 26px; border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+         text-decoration: none; font-weight: 900; font-size: 22px; line-height: 1.35; }
   .btn:hover { filter: brightness(1.08); }
-  .btn svg { width: 26px; height: 26px; flex: none; }
-  .btn small { display: block; font-weight: 500; font-size: 13px; }
-  .get p { margin: 0; font-size: 14px; color: var(--dim); }
+  .btn svg { width: 32px; height: 32px; flex: none; }
+  .btn small { display: block; font-weight: 700; font-size: 14px; }
+  .get p { margin: 0; font-size: 15px; color: var(--dim); }
+  .get .other { background: var(--panel); border-radius: 10px; padding: 10px 14px; color: var(--ink); }
   .shot { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--groove); background: var(--panel); margin: 0; }
 
   /* 信号の流れ。画面の区画と同じ順 */
@@ -70,11 +71,13 @@
 
   section { padding: 44px 0 0; margin-top: 44px; border-top: 1px solid var(--groove); }
   h2 { font-weight: 900; font-size: clamp(22px, 3vw, 28px); margin-bottom: 20px; }
-  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
-  .steps li { counter-increment: s; }
-  .steps b { font-size: 17px; display: block; }
-  .steps b::before { content: counter(s) "."; color: var(--accent); margin-right: .5em; font-variant-numeric: tabular-nums; }
-  .steps p { margin: 4px 0 0; font-size: 15px; color: var(--dim); }
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 34px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 16px 36px; padding-left: 54px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 50%; background: var(--screen); color: var(--screen-ink); font-weight: 900; text-align: center; line-height: 36px; }
+  .steps li > :only-child { grid-column: 1 / -1; }
+  .steps b { font-size: 19px; line-height: 1.5; display: block; }
+  .steps p { margin: 6px 0 0; font-size: 16px; color: var(--dim); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 
   .feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 44px; align-items: center; margin-bottom: 40px; }
   .feat.flip .shot { order: 2; }
@@ -95,15 +98,18 @@
   summary { cursor: pointer; font-weight: 700; }
   details p, details ul { margin: 8px 0 4px; color: var(--dim); font-size: 15px; }
   details ul { padding-left: 1.3em; }
+  .last { text-align: center; } .last .get { justify-items: center; }
   footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--groove); font-size: 13.5px; color: var(--dim); display: grid; gap: 6px; }
   footer p { margin: 0; }
 
   @media (max-width: 760px) {
-    .hero, .feat, .two, .steps, .flow { grid-template-columns: minmax(0, 1fr); }
+    .hero, .feat, .two, .flow, .steps li { grid-template-columns: minmax(0, 1fr); }
+    .btn { width: 100%; justify-content: center; padding-inline: 14px; }
     .feat.flip .shot { order: 0; }
     .flow li + li { border-left: 0; border-top: 1px solid rgba(255, 255, 255, .14); }
     .bar nav { margin-left: 0; width: 100%; }
   }
+  @media (max-width: 520px) { .steps li { padding-left: 0; } .steps li::before { position: static; } .pair { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -112,11 +118,12 @@
     <img src="assets/icon.svg" alt="">
     <b>KTR Finisher</b><span>KTR music lab.</span>
     <nav aria-label="ページ内">
-      <a href="#start">はじめかた</a>
+      <a href="#start">入れ方</a>
       <a href="#features">できること</a>
       <a href="#needs">動作環境</a>
-      <a href="#faq">よくある質問</a>
-      <a href="manual.html">マニュアル</a>
+      <a href="#faq">困ったとき</a>
+      <a href="manual.html">使い方</a>
+      <a href="#english" lang="en">English</a>
     </nav>
   </header>
 
@@ -126,12 +133,13 @@
       <p class="lead">音色を整え、音をまとめ、音量を上げる。マスターに挿して、真ん中の大きなつまみを回すところから始められる、無料の VST3 プラグインです。</p>
     </div>
     <div class="get">
-      <a class="btn" id="dl-setup" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">
+      <a class="btn" data-dl="setup" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-        <span>ダウンロード（無料）<small id="dl-setup-meta">インストーラー版 ・ Windows 10 / 11</small></span>
+        <span>ダウンロード（無料）<small data-dl="setup-meta">Windows 10 / 11 ・ インストーラー</small></span>
       </a>
-      <p>自分でフォルダーに置くなら <a id="dl-zip" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">zip 版<span id="dl-zip-size"></span></a></p>
-      <p>アカウント登録も認証も要りません。通信もしません。</p>
+      <p class="other" id="other-os" hidden>Windows 用のソフトです。お使いの端末では動かないので、Windows の PC でこのページを開いてください。</p>
+      <p>登録も認証も要りません。通信もしません。<a href="#start">入れ方を見る</a></p>
+      <p>自分でフォルダーに置くなら <a data-dl="zip" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">zip 版<span data-dl="zip-size"></span></a></p>
     </div>
   </div>
 
@@ -146,11 +154,13 @@
   </ol>
 
   <section id="start">
-    <h2>はじめかた</h2>
+    <h2>入れ方</h2>
     <ol class="steps">
-      <li><b>入れる</b><p>DAW を閉じてからインストーラーを起動し、案内に沿って進めます。DAW を開き直すと、エフェクトの一覧に KTR Finisher が出ます。</p></li>
-      <li><b>マスターの最後に挿す</b><p>曲のいちばん大きい所を再生します。挿しただけで、標準の設定で掛かっています。輪が大きい所で伸び、静かな所で戻るくらいに INPUT を合わせます。</p></li>
-      <li><b>AMOUNT を回す</b><p>効きの強さはここだけで決められます。決めきれないときは、プリセットの一覧を開いて、上下キーで次々に試せます。</p></li>
+      <li><div><b>DAW を閉じて、ダウンロードしたファイルを開く</b><p>名前が <code>-setup.exe</code> で終わるファイルです。ブラウザーに止められたときは、<a href="#blocked">困ったとき</a>をご覧ください。</p></div></li>
+      <li><div><b>Windows に止められたら、「詳細情報」→「実行」</b><p>デジタル署名をしていないために出る表示です。そのあとは、画面の案内に沿って進めます。</p></div>
+        <div class="pair"><picture class="card"><source srcset="assets/warn1_dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/warn1_light.webp" width="800" height="512" loading="lazy" alt="1：警告の窓で「詳細情報」を押す"></picture><picture class="card"><source srcset="assets/warn2_dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/warn2_light.webp" width="800" height="512" loading="lazy" alt="2：「実行」を押す"></picture></div></li>
+      <li><div><b>DAW を開き直して、マスターに挿す</b><p>エフェクトの一覧で「KTR Finisher」を選びます。挿した時点で、標準の設定で掛かっています。あとは、真ん中の AMOUNT を回して効き具合を決めます。</p><p>迷ったら、プリセットの一覧を開いて、上下キーで次々に試せます。</p></div>
+        <div class="pair"><picture class="card"><source srcset="assets/slot_dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/slot_light.webp" width="800" height="512" loading="lazy" alt="マスターのいちばん後ろに KTR Finisher を挿す"></picture><picture class="card"><source srcset="assets/knob_dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/knob_light.webp" width="800" height="512" loading="lazy" alt="真ん中の AMOUNT のつまみを回す"></picture></div></li>
     </ol>
   </section>
 
@@ -202,12 +212,12 @@
         </dl>
       </div>
       <div id="faq">
-        <h2>よくある質問</h2>
-        <details><summary>「Windows によって PC が保護されました」と出ます</summary><p>デジタル署名をしていないために出る表示です。「詳細情報」→「実行」で起動できます。</p></details>
+        <h2>困ったとき</h2>
+        <details id="blocked"><summary>ブラウザーがダウンロードを止める</summary><p>Edge で「一般的にダウンロードされていません」と出たら、その行の「…」→「保存」→「詳細表示」→「保持する」の順に押します。言葉や並びは、ブラウザーの版によって少し違います。</p></details>
         <details><summary>ファイルが本物か確かめたい</summary><p>各リリースに載せている SHA-256 と見比べます。コマンドプロンプトで <code>certutil -hashfile ファイル名 SHA256</code>。</p></details>
-        <details><summary>DAW の一覧に出てきません</summary><p>DAW を開き直し、「KTR Finisher」で検索してください。zip 版は <code>KTR Finisher.vst3</code> をフォルダーごと <code>C:\Program Files\Common Files\VST3\</code> に置きます。それでも出ないときは、DAW の設定でプラグインを読み直します。</p></details>
+        <details><summary>DAW の一覧に出てこない</summary><p>DAW を開き直し、「KTR Finisher」で検索してください。zip 版は <code>KTR Finisher.vst3</code> をフォルダーごと <code>C:\Program Files\Common Files\VST3\</code> に置きます。それでも出ないときは、DAW の設定でプラグインを読み直します。</p></details>
         <details><summary>作った曲を公開・販売してもいい？</summary><p>自由です。ソフト名を書く必要もありません。</p></details>
-        <details><summary>消し方は？</summary><p>Windows の「設定」→「アプリ」から消せます。保存したプリセットは <code>ドキュメント\KTR music lab\KTR Finisher</code> に残ります。</p></details>
+        <details><summary>消し方</summary><p>Windows の「設定」→「アプリ」から消せます。保存したプリセットは <code>ドキュメント\KTR music lab\KTR Finisher</code> に残ります。</p></details>
         <details><summary>してはいけないこと</summary>
           <ul>
             <li>リバースエンジニアリング・逆コンパイル・逆アセンブルなどで、プログラムを解析すること</li>
@@ -218,6 +228,27 @@
           <p>法令が認めている行為と、同梱のオープンソースソフトウェアは除きます。</p></details>
       </div>
     </div>
+  </section>
+
+  <section class="last">
+    <h2>自分の曲で試す</h2>
+    <div class="get">
+      <a class="btn" data-dl="setup" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        <span>ダウンロード（無料）<small data-dl="setup-meta">Windows 10 / 11 ・ インストーラー</small></span>
+      </a>
+    </div>
+  </section>
+
+  <section id="english" lang="en">
+    <h2>English</h2>
+    <p>KTR Finisher is a free VST3 plug-in (with a standalone application) for finishing a mix on Windows 10 / 11, 64-bit. Shape the tone, glue the mix with one big knob, and raise the level with a true-peak limiter, all on one screen. 48 presets are included.</p>
+    <ol>
+      <li>Close your DAW and run <a data-dl="setup" href="https://github.com/KTR-Shibata/KTR_Finisher-releases/releases/latest">the installer</a>.</li>
+      <li>The file is not code-signed. If Windows shows a warning, choose "More info", then "Run anyway".</li>
+      <li>Open your DAW again, put KTR Finisher last on the master, and turn AMOUNT.</li>
+    </ol>
+    <p>The labels on the screen are in English. Tooltips can be switched to English with the gear button. The user guide is in Japanese.</p>
   </section>
 
   <footer>
@@ -232,19 +263,24 @@
   </footer>
 </div>
 <script>
-  // 最新のリリースのファイルを GitHub に聞いて、ボタンをそのファイルに向ける。聞けなければ、リリースのページのまま
   (function () {
+    function each(name, f) { document.querySelectorAll('[data-dl="' + name + '"]').forEach(f); }
     function mb(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
+    if (!/Windows NT/.test(navigator.userAgent)) document.getElementById("other-os").hidden = false;
+    // 「困ったとき」の中へのリンクで来たら、その項目を開く
+    function openTarget() { var d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }
+    addEventListener("hashchange", openTarget); openTarget();
+    // 最新のリリースのファイルを GitHub に聞いて、ボタンをそのファイルに向ける。聞けなければ、リリースのページのまま
     fetch("https://api.github.com/repos/KTR-Shibata/KTR_Finisher-releases/releases/latest", { headers: { "Accept": "application/vnd.github+json" } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (rel) {
         (rel.assets || []).forEach(function (a) {
           if (/-setup\.exe$/i.test(a.name)) {
-            document.getElementById("dl-setup").href = a.browser_download_url;
-            document.getElementById("dl-setup-meta").textContent = "ver. " + rel.tag_name.replace(/^v/, "") + " ・ " + mb(a.size) + " ・ Windows 10 / 11";
+            each("setup", function (e) { e.href = a.browser_download_url; });
+            each("setup-meta", function (e) { e.textContent = "ver. " + rel.tag_name.replace(/^v/, "") + " ・ " + mb(a.size) + " ・ Windows 10 / 11"; });
           } else if (/-win-x64\.zip$/i.test(a.name)) {
-            document.getElementById("dl-zip").href = a.browser_download_url;
-            document.getElementById("dl-zip-size").textContent = "（" + mb(a.size) + "）";
+            each("zip", function (e) { e.href = a.browser_download_url; });
+            each("zip-size", function (e) { e.textContent = "（" + mb(a.size) + "）"; });
           }
         });
       })
